@@ -1,6 +1,7 @@
 #pragma once
 
 #include <utility>
+#include <cstddef>
 
 template <typename T>
 class SharedPtr {
@@ -39,11 +40,18 @@ class SharedPtr {
                                            count(std::exchange(p.count, nullptr)) {}
 
        SharedPtr& operator=(const SharedPtr& p) noexcept {
-          SharedPtr moved(std::move(p));
+          SharedPtr copy(p);
 
-          swap(moved);
+          swap(copy);
 
           return *this;
+       }
+
+       SharedPtr& operator=(SharedPtr&& p) noexcept {
+           SharedPtr moved(std::move(p));
+           swap(moved);
+
+           return *this;
        }
 
       ~SharedPtr() {
